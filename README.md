@@ -1,27 +1,30 @@
-# 3C Card Showcase
+# 🃏 3C Card Showcase
 
 > ⚖️ This repository is protected under a binding [Legal Disclaimer](./LEGAL_DISCLAIMER.md) that governs all use, cloning, and forking from the date of inception. Please read before use.
 
-This project is part of the 3C Thread To Success™ ecosystem — a growing digital platform that combines creativity, structure, and real-world application.
-
-The 3C Thread To Success™ brand, including its name, structure, characters (Aurion 3C Mascot), and overall system design, remains the intellectual property of the creator and is not included in this license.
-
-Commercial use of the brand or replication of the ecosystem identity is not permitted without permission.
-
-### 🎭 The 3C Ecosystem
-
-This project is part of a larger system built around three core identities:
-
-Aurion → Engagement & Experience
-Caelum → Structure & Direction
-Anica (Founder) → Authority & Vision
-
-Together, they create a balanced environment for growth, learning, and progression.
+> A cinematic card viewer — floating, immersive, and designed for the 3C ecosystem.
+> Each showcase is a curated collection of cards (quotes, affirmations, storytelling) displayed one at a time inside a TV-screen experience. Showcases open at [anica-blip.github.io/3C-Solo-Card-Showcase/landing.html](https://anica-blip.github.io/3C-Solo-Card-Showcase/landing.html)`?showcase=` followed by the showcase name.
 
 ---
 
-A cinematic card viewer — floating, immersive, and designed for the 3C ecosystem.
-Each showcase is a curated collection of cards (quotes, affirmations, storytelling) displayed one at a time inside a TV-screen experience.
+**⚠️ Intellectual Property Notice**
+This repository is open source under the MIT License — the code skeleton is free to clone and adapt.
+The 3C Thread To Success™ brand, including its name, structure, characters (Caelum, Aurion, Jan, Casey, Anica), persona system (Falcon, Panther, Wolf, Lion), philosophy, and overall ecosystem identity remains the intellectual property of the creator and is **not** included in this license.
+Commercial use of the brand or replication of the ecosystem identity is not permitted without permission.
+
+---
+
+## 🎭 The 3C Ecosystem
+
+This project is part of a larger system built around five core identities:
+
+**Aurion** → Engagement & Experience — 3C Mascot, community voice, diamond-energy guide
+**Caelum** → Structure & Direction — Chief Advisor, PR Manager, Brand Integrity Officer
+**Jan** → Clarity & Support — Writing Director, Lifeline Mentor & Anchor
+**Casey** → Story & Play — Creative Director, Lifeline Playmaker & Ace Maven
+**Anica (Founder)** → Authority & Vision — Systems Strategist, Project Architect, the Chef
+
+Together, they create a balanced environment for growth, learning, and progression.
 
 ---
 
@@ -108,16 +111,24 @@ MIT — see `LICENSE`
 
 ---
 
+## 🎨 Credits
+
+*Designed and Built with ❤️ by Claude (Anthropic) × Chef Anica · 3C Thread To Success™ Cooking Lab* 🧪👨‍🍳
+
+*"Think Smarter, Not Harder — Zero Shortcuts"*
+
+---
+
 ## 👤 Creator
 
-Anica-blip (“Chef”)
+**Anica-blip ("Chef")**
 Founder of 3C Thread To Success™ ("Cooking Lab")
 Independent Creator | Community Builder
 
 ---
 
-🧠 Philosophy
+## 🧠 Philosophy
 
-“Think it. Do it. Own it.”
+*"Think it. Do it. Own it."*
 
-This project was built from vision, persistence, and a commitment to creating meaningful and structured experiences — even with minimal resources.
+This project was built from vision, persistence, and a commitment to creating meaningful and structured experiences — even with minimal resources. The Card Showcase exists so that a quote, an affirmation or a story can be given the room to be read slowly.
