@@ -17,7 +17,6 @@ import {
   generateNextSlug,
   saveShowcase,
   deleteShowcase,
-  toggleShowcaseActive,
   loadShowcase,
 } from './supabaseAPI.js';
 
@@ -35,6 +34,13 @@ let _savedMusicUrl    = '';   // existing R2 URL preserved on edit
 
 const WORKER_URL = window.APP_CONFIG.WORKER_URL;
 const BASE_URL   = window.APP_CONFIG.SHOWCASE_BASE_URL;
+
+/* Symbols from 3c-content-record-centre/js/icons.js */
+const ICONS = {
+  edit: `<svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px;margin-right:5px;" viewBox="0 0 24 24"><path d="M4 16.5V20h3.5L18 9.5l-3.5-3.5L4 16.5Z"/><path d="M13 7l3.5 3.5"/></svg>`,
+  copy: `<svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px;margin-right:5px;" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>`,
+  delete: `<svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px;margin-right:5px;" viewBox="0 0 24 24"><path d="M5 7h14M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M7 7l1 13a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1l1-13"/></svg>`,
+};
 
 /* ── INIT ───────────────────────────────────────── */
 export async function init() {
@@ -585,7 +591,6 @@ export async function saveShowcaseHandler() {
       ambient_volume_level: ambientVolumeLevel,
       showcase_url:         showcaseUrl,
       r2_key:               r2Key,
-      is_active:            true,
     });
 
     if (error) throw new Error(error.message);
@@ -613,8 +618,7 @@ export async function saveShowcaseHandler() {
 }
 
 /* ── COPY URL ────────────────────────────────────── */
-export function copyShowcaseUrl() {
-  const val = document.getElementById('showcase-url-display').value;
+export function copyShowcaseUrl(val = document.getElementById('showcase-url-display').value) {
   if (!val) return;
   navigator.clipboard.writeText(val).then(() => {
     showStatus('URL copied to clipboard!', 'success');
@@ -705,13 +709,6 @@ export async function deleteShowcaseHandler(slug) {
   }
 }
 
-/* ── TOGGLE ACTIVE ───────────────────────────────── */
-export async function toggleActive(slug, current) {
-  await toggleShowcaseActive(slug, !current);
-  archive = await fetchAllShowcases();
-  renderArchive();
-}
-
 /* ── RENDER ARCHIVE TABLE ────────────────────────── */
 function renderArchive() {
   const wrap = document.getElementById('showcase-archive');
@@ -725,20 +722,13 @@ function renderArchive() {
     <tr>
       <td><span class="slug-badge">${s.showcase_slug}</span></td>
       <td>${s.title || '—'}</td>
-      <td>
-        <span style="color:${s.is_active ? 'var(--success)' : 'var(--text-muted)'};">
-          ${s.is_active ? '● Active' : '○ Inactive'}
-        </span>
-      </td>
       <td>${new Date(s.created_at).toLocaleDateString()}</td>
       <td style="display:flex;gap:6px;flex-wrap:wrap;">
-        <button class="btn-toolbar" onclick="window._builder.editShowcase('${s.showcase_slug}')">Edit</button>
-        <button class="btn-toolbar" onclick="window._builder.toggleActive('${s.showcase_slug}',${s.is_active})">
-          ${s.is_active ? 'Deactivate' : 'Activate'}
-        </button>
+        <button class="btn-toolbar" onclick="window._builder.editShowcase('${s.showcase_slug}')">${ICONS.edit}Edit</button>
+        <button class="btn-toolbar" onclick="window._builder.copyShowcaseUrl('${s.showcase_url || ''}')">${ICONS.copy}Copy Link</button>
         <a class="btn-toolbar" href="${s.showcase_url || '#'}" target="_blank" rel="noopener">Open ↗</a>
         <button class="btn-toolbar btn-danger"
-          onclick="window._builder.deleteShowcaseHandler('${s.showcase_slug}')">Delete</button>
+          onclick="window._builder.deleteShowcaseHandler('${s.showcase_slug}')">${ICONS.delete}Delete</button>
       </td>
     </tr>
   `).join('');
@@ -750,7 +740,6 @@ function renderArchive() {
         <tr>
           <th>Slug</th>
           <th>Title</th>
-          <th>Status</th>
           <th>Created</th>
           <th>Actions</th>
         </tr>

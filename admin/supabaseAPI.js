@@ -8,7 +8,7 @@
  *   id, showcase_slug, title, cards (jsonb),
  *   cover_url, ambient_music_url,
  *   showcase_url, r2_key,
- *   is_active, created_at, updated_at
+ *   created_at, updated_at
  */
 
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js/+esm';
@@ -44,7 +44,7 @@ export async function authHeaders(extra = {}) {
 export async function fetchAllShowcases() {
   const { data, error } = await supabase
     .from('card_showcases')
-    .select('showcase_slug, title, cover_url, showcase_url, r2_key, is_active, created_at')
+    .select('showcase_slug, title, cover_url, showcase_url, r2_key, created_at')
     .order('id', { ascending: false });
 
   if (error) { console.error('supabaseAPI.fetchAllShowcases:', error.message); return []; }
@@ -74,7 +74,6 @@ export function generateNextSlug(archive) {
     ambient_music_url:'https://...',
     showcase_url:     'https://anica-blip.github.io/3c-card-showcase/landing.html?showcase=showcase.01',
     r2_key:           'CardShowcase/showcase.01/showcase.json',
-    is_active:        true,
   }
 */
 export async function saveShowcase(row) {
@@ -110,17 +109,6 @@ export async function deleteShowcase(slug) {
     .eq('showcase_slug', slug);
 
   if (error) console.error('supabaseAPI.deleteShowcase:', error.message);
-  return { error };
-}
-
-/* ── Toggle active state ────────────────────────────── */
-export async function toggleShowcaseActive(slug, isActive) {
-  const { error } = await supabase
-    .from('card_showcases')
-    .update({ is_active: isActive, updated_at: new Date().toISOString() })
-    .eq('showcase_slug', slug);
-
-  if (error) console.error('toggleShowcaseActive:', error.message);
   return { error };
 }
 

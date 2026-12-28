@@ -70,6 +70,13 @@
       pointer-events: none; z-index: 1;
     }
 
+    /* ── WATERMARK — centred at the bottom ── */
+    .page-watermark {
+      position: fixed; left: 0; right: 0; bottom: 8px; z-index: 40;
+      padding: 0 12px; text-align: center; pointer-events: none;
+      font-size: 10px; line-height: 1.5; color: rgba(196,181,245,0.7);
+    }
+
     /* ── CARD STAGE ── */
     #card-stage {
       position: absolute; inset: 0; z-index: 2;
@@ -426,6 +433,9 @@
   </div>
 </div>
 
+<!-- Watermark — Begin screen only, removed when the viewer starts -->
+<div class="page-watermark" id="page-watermark">Designed and Built with <span style="color:#ef4444;">&#10084;&#65039;</span> by Claude (Anthropic) × Chef Anica · 3C Thread To Success™ Cooking Lab 🧪👨‍🍳</div>
+
 <!-- Ambient audio track -->
 <audio id="ambient-audio" loop preload="auto"></audio>
 
@@ -526,6 +536,7 @@
     // Fade out and remove consent overlay
     const overlay = document.getElementById('consent-overlay');
     overlay.classList.add('hidden');
+    document.getElementById('page-watermark').remove();
     setTimeout(() => { overlay.style.display = 'none'; }, 500);
 
     // Start ambient — this IS the user gesture, plays immediately on all platforms

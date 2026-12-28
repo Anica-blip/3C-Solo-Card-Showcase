@@ -46,6 +46,11 @@
 </head>
 <body>
 
+  <!-- ── WATERMARK ──────────────────────────────────── -->
+  <div style="text-align:center;padding:6px 12px;font-size:11px;color:var(--text-muted);">
+    Designed and Built with <span style="color:#ef4444;">&#10084;&#65039;</span> by Claude (Anthropic) × Chef Anica · 3C Thread To Success™ Cooking Lab 🧪👨‍🍳
+  </div>
+
   <!-- ── TOPBAR ──────────────────────────────────────── -->
   <header id="toolbar">
     <div id="toolbar-left">
@@ -54,7 +59,7 @@
     </div>
     <div id="toolbar-right">
       <button class="btn-toolbar" onclick="window._builder.newShowcase()">+ New</button>
-      <button class="btn-toolbar btn-save" onclick="window._builder.saveShowcaseHandler()">&#9744; Save Showcase</button>
+      <button class="btn-toolbar btn-save" onclick="window._builder.saveShowcaseHandler()"><svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px;margin-right:5px;" viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4Z"/></svg>Save Showcase</button>
     </div>
   </header>
 
@@ -76,7 +81,7 @@
       <input type="text" id="showcase-url-display" readonly
         style="flex:1;min-width:240px;font-size:11px;" />
       <button class="btn-toolbar btn-save" style="font-size:11px;padding:5px 12px;"
-        onclick="window._builder.copyShowcaseUrl()">Copy URL</button>
+        onclick="window._builder.copyShowcaseUrl()"><svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px;margin-right:5px;" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>Copy URL</button>
       <a id="open-url-btn" href="#" target="_blank" rel="noopener"
         class="btn-toolbar" style="font-size:11px;padding:5px 12px;text-decoration:none;">
         Open &#8599;
@@ -201,12 +206,6 @@
       <p style="color:var(--text-muted);font-size:13px;">Loading archive...</p>
     </div>
 
-    <!-- ── FOOTER WATERMARK ───────────────────────────── -->
-    <footer class="admin-footer">
-      Built with &#9829; by <strong>Claude (Anthropic)</strong> &times; Chef Anica
-      &middot; 3C Thread To Success Cooking Lab &#129514;&#128104;&#8205;&#127859;
-    </footer>
-
   </div><!-- /app -->
 
   <script type="module">
@@ -224,7 +223,6 @@
       copyShowcaseUrl,
       editShowcase,
       deleteShowcaseHandler,
-      toggleActive,
       setMediaType,
     } from './builder.js';
 
@@ -242,7 +240,6 @@
       copyShowcaseUrl,
       editShowcase,
       deleteShowcaseHandler,
-      toggleActive,
     };
 
     document.addEventListener('DOMContentLoaded', init);
