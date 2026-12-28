@@ -1,3 +1,4 @@
+/* 3C-Solo-Card-Showcase/auth-guard.js */
 /**
  * auth-guard.js — 3C Card Showcase page guard
  * ─────────────────────────────────────────────────────────────────────────────
@@ -14,7 +15,7 @@
  * HOW TO ADD TO A PROTECTED PAGE — at the very top of <head>, before all other
  * scripts (pages inside /admin/ use ../auth-guard.js):
  *
- *   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+ *   <script src="../js/supabase.min.js"></script>
  *   <script src="../auth-guard.js"></script>
  * ─────────────────────────────────────────────────────────────────────────────
  * Designed and Built with ❤️ by Claude (Anthropic) × Chef Anica

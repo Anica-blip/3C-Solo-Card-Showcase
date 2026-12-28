@@ -1,3 +1,4 @@
+/* 3C-Solo-Card-Showcase/admin/builder.js */
 /**
  * 3C Card Showcase — Admin Builder
  * ─────────────────────────────────────────────────────────────
@@ -11,7 +12,6 @@
  */
 
 import {
-  supabase,
   authHeaders,
   fetchAllShowcases,
   generateNextSlug,
@@ -25,6 +25,7 @@ let cards        = [];   // { id, shape, media_type, image_url, media_url, r2_ke
 let currentIndex = 0;
 let currentSlug  = null;
 let archive      = [];
+let isEditing    = false;  // true once the showcase on screen exists in the database
 
 let pendingCardFiles  = {};   // cardId → File
 let pendingCoverFile  = null;
@@ -43,11 +44,21 @@ const ICONS = {
 };
 
 /* ── INIT ───────────────────────────────────────── */
+const LOAD_FAILED = 'Could not load the archive. Check your connection and refresh the page before saving.';
+
+// Reloads the archive. Keeps the last good list if it cannot be loaded.
+async function refreshArchive() {
+  const list = await fetchAllShowcases();
+  if (list) archive = list;
+  return list !== null;
+}
+
 export async function init() {
-  archive = await fetchAllShowcases();
-  currentSlug = generateNextSlug(archive);
+  const loaded = await refreshArchive();
+  currentSlug = loaded ? generateNextSlug(archive) : null;
   updateSlugDisplay();
   renderArchive();
+  if (!loaded) showStatus(LOAD_FAILED, 'error');
   renderLeft();
   renderGrid();
   bindMetaInputs();
@@ -190,7 +201,7 @@ function renderLeft() {
         value="${card.duration_ms ? Math.round(card.duration_ms / 1000) : 9}"
         style="width:100%;background:var(--surface-2);border:1px solid var(--border-light);
                color:var(--text);border-radius:8px;padding:7px 10px;
-               font-family:'Outfit',sans-serif;font-size:13px;outline:none;" />
+               font-family:'Open Sauce Sans',sans-serif;font-size:13px;outline:none;" />
       <div class="field-hint" style="margin-top:4px;">
         ${card.media_type === 'video'
           ? 'Auto-set from video length — override if needed'
@@ -459,7 +470,7 @@ export function newShowcase() {
   const prev = document.getElementById('cover-preview');
   if (prev) { prev.src = ''; prev.style.display = 'none'; }
 
-  archive = archive; // keep archive loaded
+  isEditing   = false;
   currentSlug = generateNextSlug(archive);
   updateSlugDisplay();
   renderLeft();
@@ -480,6 +491,14 @@ export async function saveShowcaseHandler() {
   if (isNaN(ambientVolumeLevel)) ambientVolumeLevel = 5;
   if (ambientVolumeLevel < 0) ambientVolumeLevel = 0;
   if (ambientVolumeLevel > 5) ambientVolumeLevel = 5;
+
+  // A new showcase takes the lowest free number, checked against the database
+  // just before anything is uploaded, so it can never overwrite another one
+  if (!isEditing) {
+    if (!(await refreshArchive())) { showStatus(LOAD_FAILED, 'error'); return; }
+    currentSlug = generateNextSlug(archive);
+    updateSlugDisplay();
+  }
 
   showStatus('Uploading cards...', 'info');
 
@@ -548,7 +567,8 @@ export async function saveShowcaseHandler() {
       });
       if (!res.ok) throw new Error('Music upload failed');
       const { public_url } = await res.json();
-      musicUrl = public_url;
+      // The file name stays the same, so ?v= makes browsers fetch the new one
+      musicUrl = `${public_url}?v=${Date.now()}`;
       _savedMusicUrl = musicUrl;
       pendingMusicFile = null;
     }
@@ -591,9 +611,10 @@ export async function saveShowcaseHandler() {
       ambient_volume_level: ambientVolumeLevel,
       showcase_url:         showcaseUrl,
       r2_key:               r2Key,
-    });
+    }, !isEditing);
 
     if (error) throw new Error(error.message);
+    isEditing = true;
 
     /* 6. Show URL */
     const urlField = document.getElementById('showcase-url-display');
@@ -603,7 +624,7 @@ export async function saveShowcaseHandler() {
     document.getElementById('showcase-url-wrap').classList.add('visible');
 
     // Refresh archive
-    archive = await fetchAllShowcases();
+    await refreshArchive();
     renderArchive();
 
     cards.forEach(c => { c.localPreview = ''; });
@@ -632,6 +653,7 @@ export async function editShowcase(slug) {
   if (error || !data) { showStatus('Could not load showcase.', 'error'); return; }
 
   currentSlug  = slug;
+  isEditing    = true;
   cards        = (data.cards || []).map(c => ({
     id:           c.id || Date.now() + Math.random(),
     shape:        c.shape        || 'rectangle',
@@ -654,7 +676,7 @@ export async function editShowcase(slug) {
     ? `✅ ${data.cover_url.split('/').pop().split('?')[0]}`
     : 'No file';
   document.getElementById('music-name').textContent = data.ambient_music_url
-    ? `✅ ${data.ambient_music_url.split('/').pop()}`
+    ? `✅ ${data.ambient_music_url.split('/').pop().split('?')[0]}`
     : 'No file';
   document.getElementById('ambient-volume-level').value =
     (data.ambient_volume_level ?? 5);
@@ -688,6 +710,13 @@ export async function editShowcase(slug) {
 export async function deleteShowcaseHandler(slug) {
   if (!confirm(`Delete showcase "${slug}"? This cannot be undone.`)) return;
 
+  // The database row goes first: if that fails, nothing else is touched
+  const { error } = await deleteShowcase(slug);
+  if (error) {
+    showStatus(`Showcase ${slug} could not be deleted: ${error.message}`, 'error');
+    return;
+  }
+
   let r2DeleteFailed = false;
   try {
     const delRes = await fetch(`${WORKER_URL}/showcase/${slug}`, {
@@ -698,10 +727,22 @@ export async function deleteShowcaseHandler(slug) {
   } catch (e) {
     r2DeleteFailed = true;
   }
-  await deleteShowcase(slug);
 
-  archive = await fetchAllShowcases();
+  archive = archive.filter(s => s.showcase_slug !== slug);
+  await refreshArchive();
   renderArchive();
+
+  // The number is free again. If the deleted showcase is still on screen,
+  // saving it now creates it as a new one.
+  if (slug === currentSlug) {
+    isEditing = false;
+    document.getElementById('showcase-url-wrap').classList.remove('visible');
+  }
+  if (!isEditing) {
+    currentSlug = generateNextSlug(archive);
+    updateSlugDisplay();
+  }
+
   if (r2DeleteFailed) {
     showStatus(`Showcase ${slug} was removed from the list, but its stored file could not be deleted.`, 'warning');
   } else {

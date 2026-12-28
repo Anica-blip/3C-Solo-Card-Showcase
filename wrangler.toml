@@ -1,3 +1,4 @@
+# 3C-Solo-Card-Showcase/wrangler.toml
 # wrangler.toml — 3C Card Showcase Worker
 # 3C Thread To Success™
 #
@@ -27,3 +28,9 @@ bucket_name = "3c-library-files"
 # No [vars] and no secrets: the owner check uses Supabase's public address and
 # public anon key, which live in worker.js. Sign-in itself happens in the admin
 # pages (GitHub through Supabase), not in this Worker.
+
+# Observability stays off (3C Cooking Lab Standard, A11). This Worker is
+# deployed by Dashboard paste, so the live switch is in the Worker's
+# Settings -> Observability.
+[observability]
+enabled = false

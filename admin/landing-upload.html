@@ -1,16 +1,15 @@
 <!DOCTYPE html>
+<!-- 3C-Solo-Card-Showcase/admin/landing-upload.html -->
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>3C Card Showcase — Landing Upload</title>
 
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;600;700&display=swap" rel="stylesheet" />
+  <link href="../fonts/fonts.css" rel="stylesheet" />
   <link rel="icon" type="image/png" href="../favicon.png" />
 
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+  <script src="../js/supabase.min.js"></script>
   <script src="../auth-guard.js"></script>
   <script src="config.js"></script>
 
@@ -19,19 +18,14 @@
       --bg:           #0a0714;
       --bg-panel:     #130f24;
       --bg-input:     #0e0b1e;
-      --border:       rgba(124,58,237,0.25);
-      --border-focus: #a855f7;
       --accent:       #7c3aed;
       --accent-light: #a855f7;
-      --gold:         #C8A96E;
-      --gold-light:   #E2C98A;
       --cyan:         #00D4FF;
       --text:         #e2d9f3;
       --text-2:       #9d8bbf;
       --text-muted:   #594a7a;
       --text-accent:  #c4b5f5;
       --success:      #22c55e;
-      --danger:       #dc2626;
     }
 
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -392,7 +386,12 @@
     const select = document.getElementById('showcaseSelect');
     const data   = await fetchAllShowcases();
 
-    if (!data || !data.length) {
+    if (!data) {
+      select.innerHTML = '<option value="">Could not load showcases — refresh the page</option>';
+      return;
+    }
+
+    if (!data.length) {
       select.innerHTML = '<option value="">No saved showcases found — save one first</option>';
       return;
     }

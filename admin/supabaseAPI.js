@@ -1,3 +1,4 @@
+/* 3C-Solo-Card-Showcase/admin/supabaseAPI.js */
 /**
  * 3C Card Showcase — Supabase API
  * ─────────────────────────────────────────────────────
@@ -6,12 +7,12 @@
  * Table: card_showcases
  * Columns:
  *   id, showcase_slug, title, cards (jsonb),
- *   cover_url, ambient_music_url,
- *   showcase_url, r2_key,
- *   created_at, updated_at
+ *   cover_url, ambient_music_url, ambient_volume_level,
+ *   showcase_url, r2_key (the JSON file's path in R2), created_at, updated_at
+ *
+ * The database holds text and addresses only. Images, videos and audio are
+ * stored in Cloudflare R2 through the Worker.
  */
-
-import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js/+esm';
 
 /* ── CONNECTION ─────────────────────────────────────── */
 const SUPABASE_URL = window.APP_CONFIG.SUPABASE_URL;
@@ -20,7 +21,8 @@ const SUPABASE_KEY = window.APP_CONFIG.SUPABASE_ANON_KEY;
 // This app keeps its own session name (storageKey): all of Chef's GitHub Pages
 // apps share one address (anica-blip.github.io). auth-guard.js and login.html
 // use the same name.
-export const supabase = createClient(SUPABASE_URL, SUPABASE_KEY, {
+// window.supabase comes from js/supabase.min.js, loaded by each admin page.
+const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
   auth: {
     persistSession: true,
     autoRefreshToken: true,
@@ -44,10 +46,11 @@ export async function authHeaders(extra = {}) {
 export async function fetchAllShowcases() {
   const { data, error } = await supabase
     .from('card_showcases')
-    .select('showcase_slug, title, cover_url, showcase_url, r2_key, created_at')
+    .select('showcase_slug, title, showcase_url, created_at')
     .order('id', { ascending: false });
 
-  if (error) { console.error('supabaseAPI.fetchAllShowcases:', error.message); return []; }
+  // null means "could not load", which is not the same as "no showcases"
+  if (error) { console.error('supabaseAPI.fetchAllShowcases:', error.message); return null; }
   return data || [];
 }
 
@@ -63,7 +66,11 @@ export function generateNextSlug(archive) {
   return `showcase.${String(n).padStart(2, '0')}`;
 }
 
-/* ── Save showcase (upsert) ─────────────────────────── */
+/* ── Save showcase ──────────────────────────────────── */
+/*
+  A new showcase is inserted, so the database refuses a number that is already
+  taken. Only an edit may overwrite.
+*/
 /*
   row shape:
   {
@@ -72,17 +79,17 @@ export function generateNextSlug(archive) {
     cards:            [...],
     cover_url:        'https://...',
     ambient_music_url:'https://...',
-    showcase_url:     'https://anica-blip.github.io/3c-card-showcase/landing.html?showcase=showcase.01',
+    showcase_url:     'https://anica-blip.github.io/3C-Solo-Card-Showcase/landing.html?showcase=showcase.01',
     r2_key:           'CardShowcase/showcase.01/showcase.json',
   }
 */
-export async function saveShowcase(row) {
-  const { data, error } = await supabase
-    .from('card_showcases')
-    .upsert([{ ...row, updated_at: new Date().toISOString() }], {
-      onConflict: 'showcase_slug',
-    })
-    .select();
+export async function saveShowcase(row, isNew) {
+  const values = [{ ...row, updated_at: new Date().toISOString() }];
+  const table  = supabase.from('card_showcases');
+  const query  = isNew
+    ? table.insert(values)
+    : table.upsert(values, { onConflict: 'showcase_slug' });
+  const { data, error } = await query.select();
 
   if (error) console.error('supabaseAPI.saveShowcase:', error.message);
   return { data, error };
@@ -103,13 +110,16 @@ export async function updateShowcaseCoverUrl(slug, coverUrl) {
 
 /* ── Delete showcase ────────────────────────────────── */
 export async function deleteShowcase(slug) {
-  const { error } = await supabase
+  const { data, error } = await supabase
     .from('card_showcases')
     .delete()
-    .eq('showcase_slug', slug);
+    .eq('showcase_slug', slug)
+    .select('showcase_slug');
 
-  if (error) console.error('supabaseAPI.deleteShowcase:', error.message);
-  return { error };
+  // The database can refuse without an error, so check a row really went
+  const failure = error || (data && data.length ? null : new Error('Nothing was removed'));
+  if (failure) console.error('supabaseAPI.deleteShowcase:', failure.message);
+  return { error: failure };
 }
 
 /* ── Load single showcase for editing ──────────────── */

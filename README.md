@@ -1,3 +1,4 @@
+<!-- 3C-Solo-Card-Showcase/README.md -->
 # 🃏 3C Card Showcase
 
 > ⚖️ This repository is protected under a binding [Legal Disclaimer](./LEGAL_DISCLAIMER.md) that governs all use, cloning, and forking from the date of inception. Please read before use.
@@ -28,87 +29,46 @@ Together, they create a balanced environment for growth, learning, and progressi
 
 ---
 
-## Architecture
+## 🗂️ What Is the 3C Card Showcase?
 
-| Layer | Tool | Purpose |
-|---|---|---|
-| Hosting | GitHub Pages | Serves all HTML/CSS/JS |
-| Storage | Cloudflare R2 (`3c-library-files`) | Card images, cover, ambient audio, showcase JSON |
-| API | Cloudflare Worker (`3c-card-showcase`) | Routes between admin and R2; saves, deletes and uploads are owner-only |
-| Sign-in | GitHub through Supabase (owner only) | Protects the admin pages and the Worker's write routes |
-| Database | Supabase (`card_showcases`) | Showcase registry and metadata; public read, owner-only write |
+A place for a quote, an affirmation or a story to be read slowly. The owner builds each showcase; visitors open its link and watch, with no sign-in.
 
-Anyone can view a showcase; only the owner can change one. No secrets are stored in this repository.
-
-**R2 folder:** `CardShowcase/{slug}/`
+**Inside a showcase:**
+- 🖼️ **Cards** — images or short videos, in rectangle, square or circle shape
+- 📺 **TV screen viewer** — cards float one by one after the visitor presses BEGIN
+- 🎵 **Ambient music** — optional, with a mute button
+- ⬇️ **Download** — visitors can save an image card
+- 🛠️ **Admin builder** — create, edit, copy the link of, and delete showcases; replace a cover image
 
 ---
 
-## File Structure
+## ⚙️ How It Is Built
 
-```
-3C-Solo-Card-Showcase/
-├── admin/
-│   ├── index.html            ← Admin builder (two-panel card navigator)
-│   ├── landing-upload.html   ← Cover image uploader
-│   ├── admin.css
-│   ├── builder.js
-│   ├── config.js             ← WORKER_URL, Supabase address + public key
-│   └── supabaseAPI.js        ← Supabase calls + sign-in token for the Worker
-├── public/
-│   ├── index.html            ← TV screen card viewer
-│   └── consent.html          ← Pass-through to index.html (keeps old links working)
-├── login.html                ← Sign in with GitHub
-├── auth-guard.js             ← Owner check for the admin pages
-├── index.html                ← Redirects to the admin
-├── landing.html              ← Landing gate (cover image + ENTER)
-├── worker.js                 ← Cloudflare Worker
-├── wrangler.toml             ← Record of the Worker's live settings (not used to deploy)
-├── favicon.png
-├── LEGAL_DISCLAIMER.md
-├── LICENSE
-├── README.md
-└── SETUP.md
-```
+| Part | What it is |
+|---|---|
+| Front end | Plain HTML, CSS and JavaScript — no framework |
+| Database | Supabase table `card_showcases` with row-level security (text and addresses only) |
+| Files | Cloudflare R2, served from `files.3c-public-library.org` |
+| API | Cloudflare Worker `3c-card-showcase` (`worker.js`), deployed by dashboard paste |
+| Hosting | GitHub Pages |
+| Admin access | GitHub sign-in through Supabase, then an owner check |
+| Fonts and libraries | Self-hosted in `fonts/` and `js/` |
 
 ---
 
-## User Flow
+## 🔐 Security and Privacy
 
-```
-landing.html?showcase=showcase.01
-  → fetches JSON from R2 via Worker
-  → shows cover image + title + ENTER button
-  → user taps ENTER
-public/index.html?showcase=showcase.01
-  → TV screen loads
-  → cards float one by one
-  → ↓ download any card as PNG
-  → ✕ exit at any time (highlights at end)
-  → ♪ toggle ambient music
-```
+- Anyone can view a showcase; only the owner can change one.
+- The database and the Worker both check the owner with `is_owner()`.
+- No fonts or code are loaded from public networks.
+- No secrets are stored in this repository.
 
 ---
 
-## Card Shapes Supported
+## 📖 Documentation
 
-- **Rectangle** — portrait 3:4 (default, for quote / affirmation cards)
-- **Square** — 1:1 (for graphic cards)
-- **Circle** — circular crop (for profile / avatar cards e.g. Aurion)
-
----
-
-## Watermark
-
-The admin pages, the sign-in page and the public BEGIN screen carry the watermark below. The ENTER landing page does not.
-
-> Designed and Built with ❤️ by Claude (Anthropic) × Chef Anica · 3C Thread To Success™ Cooking Lab
-
----
-
-## License
-
-MIT — see `LICENSE`
+- [SETUP.md](SETUP.md) — addresses, database, Worker, sign-in, deployment, tests and change log
+- [LEGAL_DISCLAIMER.md](LEGAL_DISCLAIMER.md) — legal protection notice
 
 ---
 
