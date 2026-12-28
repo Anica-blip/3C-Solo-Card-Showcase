@@ -36,7 +36,7 @@ Together, they create a balanced environment for growth, learning, and progressi
 | Storage | Cloudflare R2 (`3c-library-files`) | Card images, cover, ambient audio, showcase JSON |
 | API | Cloudflare Worker (`3c-card-showcase`) | Routes between admin and R2; saves, deletes and uploads are owner-only |
 | Sign-in | GitHub through Supabase (owner only) | Protects the admin pages and the Worker's write routes |
-| Database | Supabase (`card_showcases`) | Showcase registry, metadata, active toggle; public read, owner-only write |
+| Database | Supabase (`card_showcases`) | Showcase registry and metadata; public read, owner-only write |
 
 Anyone can view a showcase; only the owner can change one. No secrets are stored in this repository.
 
@@ -100,7 +100,8 @@ public/index.html?showcase=showcase.01
 
 ## Watermark
 
-All public and admin pages carry:
+The admin pages, the sign-in page and the public BEGIN screen carry the watermark below. The ENTER landing page does not.
+
 > Designed and Built with ❤️ by Claude (Anthropic) × Chef Anica · 3C Thread To Success™ Cooking Lab
 
 ---

@@ -3,7 +3,7 @@
 **Built by Claude (Anthropic) × Chef Anica · 3C Thread To Success**
 
 > Living document. Update this file whenever the architecture changes.
-> Last updated: 20 Nov 2026 — owner-only sign-in (GitHub through Supabase), secured Worker, dashboard deployment.
+> Last updated: 28 Dec 2026 — Copy Link replaced the active toggle; `is_active` column removed.
 
 ---
 
@@ -157,7 +157,7 @@ Shared URL:     https://anica-blip.github.io/3C-Solo-Card-Showcase/landing.html?
    card files → cover → music → the showcase JSON to R2 through the Worker, then the registry row to Supabase. The shareable URL is shown at the end.
 5. `admin/landing-upload.html` replaces the cover image of a saved showcase on its own (it updates the JSON in R2 and the Supabase row).
 6. **Delete** removes the registry row and the showcase JSON. The cards, cover and audio files stay in R2 (delete them in the R2 dashboard if wanted). If the JSON file could not be removed, the admin says so.
-7. The toggle sets the showcase active or inactive in the registry.
+7. **Copy Link** in the archive copies the showcase's shareable URL.
 
 ---
 
