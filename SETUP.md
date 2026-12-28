@@ -52,7 +52,6 @@ create table card_showcases (
   ambient_volume_level smallint not null,
   showcase_url         text,
   r2_key               text,
-  is_active            boolean default true,
   created_at           timestamptz default now(),
   updated_at           timestamptz default now()
 );
